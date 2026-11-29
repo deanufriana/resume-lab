@@ -1,4 +1,5 @@
 import type { Resume } from "../types/resume";
+import { normalizeResume } from "./resume";
 
 const STORAGE_KEY = "resume-lab-data";
 
@@ -17,8 +18,8 @@ export function loadResumeFromStorage(): Resume | null {
     const jsonString = localStorage.getItem(STORAGE_KEY);
     if (!jsonString) return null;
 
-    const resume = JSON.parse(jsonString) as Resume;
-    return resume;
+    const parsed: unknown = JSON.parse(jsonString);
+    return normalizeResume(parsed);
   } catch (error) {
     console.error("Error loading resume from localStorage:", error);
     return null;

@@ -21,6 +21,7 @@ import { Analytics } from "../utils/analytics";
 defineProps<{
   saveStatus: "saved" | "saving" | "idle";
   hasContent: boolean;
+  isExporting?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -281,12 +282,13 @@ const toggleDark = (event: MouseEvent) => {
         <Button
           size="sm"
           class="h-8 text-xs gap-1.5 touch-manipulation"
-          :disabled="!hasContent"
+          :disabled="!hasContent || isExporting"
           @click="emit('export-pdf')"
         >
-          <Download class="w-3.5 h-3.5" />
-          <span class="hidden sm:inline">Download PDF</span>
-          <span class="sm:hidden">PDF</span>
+          <Loader2 v-if="isExporting" class="w-3.5 h-3.5 animate-spin" />
+          <Download v-else class="w-3.5 h-3.5" />
+          <span class="hidden sm:inline">{{ isExporting ? "Preparing..." : "Download PDF" }}</span>
+          <span class="sm:hidden">{{ isExporting ? "..." : "PDF" }}</span>
         </Button>
       </div>
     </div>

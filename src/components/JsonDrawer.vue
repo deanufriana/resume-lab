@@ -16,6 +16,7 @@ import type { Resume } from "../types/resume";
 import { Button, Input } from "./ui";
 import { useToast } from "../composables/useToast";
 import { fetchResumeFromGist } from "../utils/gist";
+import { normalizeResume } from "../utils/resume";
 
 const props = defineProps<{
   open: boolean;
@@ -53,12 +54,10 @@ watch(
 
 function handleApply() {
   try {
-    const parsed = JSON.parse(jsonText.value);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new Error("Root JSON value must be an object.");
-    }
+    const parsed: unknown = JSON.parse(jsonText.value);
+    const normalized = normalizeResume(parsed);
     parseError.value = null;
-    emit("apply-json", parsed as Resume);
+    emit("apply-json", normalized);
     toast.success("JSON applied to resume!");
   } catch (err) {
     parseError.value = err instanceof Error ? err.message : "Invalid JSON";
@@ -85,13 +84,11 @@ function handleFileUpload(e: Event) {
   reader.onload = (ev) => {
     try {
       const content = String(ev.target?.result || "");
-      const parsed = JSON.parse(content);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new Error("Invalid resume JSON format");
-      }
-      jsonText.value = JSON.stringify(parsed, null, 2);
+      const parsed: unknown = JSON.parse(content);
+      const normalized = normalizeResume(parsed);
+      jsonText.value = JSON.stringify(normalized, null, 2);
       parseError.value = null;
-      emit("apply-json", parsed as Resume);
+      emit("apply-json", normalized);
       toast.success("JSON file imported!");
     } catch (err) {
       parseError.value = err instanceof Error ? err.message : "Invalid JSON file";

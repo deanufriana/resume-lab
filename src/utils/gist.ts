@@ -1,4 +1,5 @@
 import type { Resume } from "../types/resume";
+import { normalizeResume } from "./resume";
 
 interface GistFile {
   filename?: string;
@@ -134,12 +135,15 @@ export async function fetchResumeFromGist(
     throw new Error(`"${filename}" does not contain valid JSON.`);
   }
 
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+  let resume: Resume;
+  try {
+    resume = normalizeResume(parsed);
+  } catch {
     throw new Error(`"${filename}" root JSON value must be an object.`);
   }
 
   return {
-    resume: parsed as Resume,
+    resume,
     gistId,
     filename,
   };

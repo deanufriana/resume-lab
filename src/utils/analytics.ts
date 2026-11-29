@@ -22,40 +22,19 @@ type ControlParams = {
   event_timeout?: number;
 };
 
-type EventParams = {
-  checkout_option?: string;
-  checkout_step?: number;
-  content_id?: string;
-  content_type?: string;
-  coupon?: string;
-  currency?: string;
-  description?: string;
-  fatal?: boolean;
-  items?: any[];
-  method?: string;
-  number?: string;
-  promotions?: any[];
-  screen_name?: string;
-  search_term?: string;
-  shipping?: number;
-  tax?: number;
-  transaction_id?: string;
-  value?: number;
+type CustomParams = Record<string, unknown>;
+
+type EventParams = CustomParams & {
   event_label?: string;
   event_category?: string;
-  [key: string]: any;
+  value?: number;
 };
 
-type ConfigParams = {
+type ConfigParams = CustomParams & {
   page_title?: string;
   page_location?: string;
   page_path?: string;
   send_page_view?: boolean;
-  [key: string]: any;
-};
-
-type CustomParams = {
-  [key: string]: any;
 };
 
 /**

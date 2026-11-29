@@ -419,51 +419,25 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { Resume } from "../types/resume";
-import { formatDate } from "../utils/date";
 import { sanitizeUrl } from "../utils/url";
+import { useThemeHelpers } from "../composables/useThemeHelpers";
 
 const props = defineProps<{
   resumeData: Resume;
 }>();
 
-const accentColor = computed(() => props.resumeData.meta?.accentColor || "#2563eb");
-
-const resolvedFontFamily = computed(() => {
-  const f = props.resumeData.meta?.fontFamily || "sans";
-  if (f === "serif") return '"Georgia", "Cambria", "Times New Roman", serif';
-  if (f === "mono") return '"JetBrains Mono", monospace';
-  return '"Inter", system-ui, sans-serif';
+const {
+  accentColor,
+  resolvedFontFamily,
+  densityClass,
+  formattedLocation,
+  displayUrl,
+  formatDate,
+  formatDateRange,
+} = useThemeHelpers(() => props.resumeData, {
+  defaultAccentColor: "#2563eb",
+  defaultFont: "sans",
 });
-
-const densityClass = computed(() => {
-  const d = props.resumeData.meta?.density || "standard";
-  if (d === "compact") return "density-compact";
-  if (d === "spacious") return "density-spacious";
-  return "density-standard";
-});
-
-const formattedLocation = computed(() => {
-  const loc = props.resumeData.basics?.location;
-  if (!loc) return "";
-  return [loc.city, loc.region, loc.countryCode].filter(Boolean).join(", ");
-});
-
-function displayUrl(url?: string): string {
-  if (!url) return "";
-  return url
-    .trim()
-    .replace(/^https?:\/\/(www\.)?/i, "")
-    .replace(/\/+$/, "");
-}
-
-function formatDateRange(startDate?: string, endDate?: string): string {
-  const start = formatDate(startDate);
-  const end = formatDate(endDate);
-  if (!start && !end) return "";
-  if (start && end) return `${start} – ${end}`;
-  if (start) return `${start} – Present`;
-  return end;
-}
 
 const contactItems = computed(() => {
   const basics = props.resumeData.basics;

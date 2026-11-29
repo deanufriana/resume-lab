@@ -25,6 +25,7 @@ import EducationSection from "./form/EducationSection.vue";
 import SkillsSection from "./form/SkillsSection.vue";
 import ProjectsSection from "./form/ProjectsSection.vue";
 import AdditionalSection from "./form/AdditionalSection.vue";
+import { hasResumeContent as checkResumeContent } from "../utils/resume";
 
 const props = defineProps<{
   resumeData: Resume;
@@ -83,18 +84,7 @@ function updateMeta<K extends keyof Meta>(key: K, value: Meta[K]) {
   localResume.meta = { ...localResume.meta, [key]: value };
 }
 
-const hasResumeContent = computed(() => {
-  const b = localResume.basics;
-  return Boolean(
-    b?.name?.trim() ||
-    b?.label?.trim() ||
-    b?.summary?.trim() ||
-    localResume.work?.length ||
-    localResume.education?.length ||
-    localResume.skills?.length ||
-    localResume.projects?.length,
-  );
-});
+const hasResumeContent = computed(() => checkResumeContent(localResume));
 
 const completeness = computed(() => {
   let score = 0;

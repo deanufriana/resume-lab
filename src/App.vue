@@ -7,7 +7,7 @@ import SignatureModal from "./components/SignatureModal.vue";
 import AboutModal from "./components/AboutModal.vue";
 import ConfirmModal from "./components/ConfirmModal.vue";
 import Toast from "./components/ui/Toast.vue";
-import { generatePDFFromElement } from "./utils/pdf";
+import { printResumeWithPagedJS } from "./utils/pdf";
 import { useToast } from "./composables/useToast";
 import {
   saveResumeToStorage,
@@ -17,6 +17,7 @@ import {
 import { themes, getDefaultTheme } from "./themes";
 import { Analytics } from "./utils/analytics";
 import { fetchResumeFromGist, getGistParamFromLocation } from "./utils/gist";
+import { createEmptyResume, hasResumeContent as checkResumeContent } from "./utils/resume";
 
 const toast = useToast();
 const selectedThemeId = ref(getDefaultTheme().id);
@@ -26,58 +27,18 @@ const isSignatureOpen = ref(false);
 const isAboutOpen = ref(false);
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
-function createEmptyResume(): Resume {
-  return {
-    basics: {
-      name: "",
-      label: "",
-      email: "",
-      phone: "",
-      url: "",
-      summary: "",
-      location: { city: "", region: "", countryCode: "", address: "" },
-      profiles: [],
-    },
-    work: [],
-    volunteer: [],
-    education: [],
-    awards: [],
-    certificates: [],
-    publications: [],
-    skills: [],
-    languages: [],
-    interests: [],
-    references: [],
-    projects: [],
-    meta: { theme: getDefaultTheme().id },
-  };
-}
-
 const resumeData = reactive<Resume>(createEmptyResume());
 
-const hasResumeContent = computed(() => {
-  const b = resumeData.basics;
-  return Boolean(
-    b?.name?.trim() ||
-    b?.label?.trim() ||
-    b?.summary?.trim() ||
-    resumeData.work?.length ||
-    resumeData.education?.length ||
-    resumeData.skills?.length ||
-    resumeData.projects?.length,
-  );
-});
+const hasResumeContent = computed(() => checkResumeContent(resumeData));
 
 function loadFromLocalStorage() {
   const savedResume = loadResumeFromStorage();
-  if (savedResume && Object.keys(savedResume).length > 0) {
-    if (savedResume.basics?.name || savedResume.work?.length || savedResume.education?.length) {
-      Object.assign(resumeData, createEmptyResume(), savedResume);
-      if (savedResume.meta?.theme) {
-        selectedThemeId.value = savedResume.meta.theme;
-      }
-      saveStatus.value = "saved";
+  if (savedResume && checkResumeContent(savedResume)) {
+    Object.assign(resumeData, createEmptyResume(), savedResume);
+    if (savedResume.meta?.theme) {
+      selectedThemeId.value = savedResume.meta.theme;
     }
+    saveStatus.value = "saved";
   }
 }
 
@@ -100,18 +61,24 @@ onMounted(async () => {
   loadFromLocalStorage();
 });
 
+function writeStorageSafely() {
+  try {
+    saveResumeToStorage(resumeData);
+    saveStatus.value = "saved";
+  } catch {
+    saveStatus.value = "idle";
+    toast.error("Could not save to browser storage (storage quota may be full).");
+  }
+}
+
 function persistResume(immediate = false) {
   if (saveTimer) clearTimeout(saveTimer);
   if (immediate) {
-    saveResumeToStorage(resumeData);
-    saveStatus.value = "saved";
+    writeStorageSafely();
     return;
   }
   saveStatus.value = "saving";
-  saveTimer = setTimeout(() => {
-    saveResumeToStorage(resumeData);
-    saveStatus.value = "saved";
-  }, 350);
+  saveTimer = setTimeout(writeStorageSafely, 350);
 }
 
 function handleResumeUpdate(data: Resume) {
@@ -221,19 +188,24 @@ function handleSaveSignature(payload: { dataUrl: string; showSignature: boolean 
   persistResume(true);
 }
 
+const isExportingPdf = ref(false);
+
 async function generatePDF() {
+  if (isExportingPdf.value) return;
   try {
     const previewElement = document.getElementById("resume-preview");
     if (!previewElement) {
       toast.error("Add some resume content before exporting.");
       return;
     }
-    toast.info("Generating PDF...");
-    await generatePDFFromElement(resumeData, previewElement);
-    toast.success("PDF downloaded!");
+    isExportingPdf.value = true;
+    toast.info("Preparing print-ready PDF...");
+    await printResumeWithPagedJS(resumeData, previewElement);
     Analytics.trackPDFExport();
   } catch {
-    toast.error("Failed to generate PDF");
+    toast.error("Failed to prepare PDF");
+  } finally {
+    isExportingPdf.value = false;
   }
 }
 
@@ -257,6 +229,7 @@ function downloadJSON() {
     <Navbar
       :save-status="saveStatus"
       :has-content="hasResumeContent"
+      :is-exporting="isExportingPdf"
       class="flex-shrink-0"
       @open-json="isJsonOpen = true"
       @open-signature="isSignatureOpen = true"

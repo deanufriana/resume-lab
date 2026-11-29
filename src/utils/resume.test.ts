@@ -6,6 +6,8 @@ import { sanitizeUrl } from "./url";
 import { saveResumeToStorage, loadResumeFromStorage, clearResumeFromStorage } from "./storage";
 import { useStableList } from "../composables/useStableList";
 import { parseGistId, getGistParamFromLocation, fetchResumeFromGist } from "./gist";
+import { createEmptyResume, hasResumeContent, normalizeResume } from "./resume";
+import { displayUrl, formatDateRange, useThemeHelpers } from "../composables/useThemeHelpers";
 
 describe("formatDate", () => {
   it("formats ISO dates in UTC without timezone shift", () => {
@@ -248,5 +250,78 @@ describe("fetchResumeFromGist", () => {
     await expect(fetchResumeFromGist(sampleId, badJsonFetch)).rejects.toThrow(
       "does not contain valid JSON",
     );
+  });
+});
+
+describe("normalizeResume & hasResumeContent", () => {
+  it("normalizes partial payloads and coerces non-array sections to arrays", () => {
+    const normalized = normalizeResume({
+      basics: { name: "Ada", profiles: "not-an-array" },
+      work: null,
+      skills: [{ name: "TS" }],
+    });
+
+    expect(normalized.basics?.name).toBe("Ada");
+    expect(normalized.basics?.profiles).toEqual([]);
+    expect(normalized.work).toEqual([]);
+    expect(normalized.skills).toHaveLength(1);
+    expect(normalized.education).toBeUndefined();
+  });
+
+  it("throws when root payload is not a plain object", () => {
+    expect(() => normalizeResume(null)).toThrow("Root JSON value must be an object.");
+    expect(() => normalizeResume([])).toThrow("Root JSON value must be an object.");
+    expect(() => normalizeResume("str")).toThrow("Root JSON value must be an object.");
+  });
+
+  it("detects whether a resume has meaningful content", () => {
+    const empty = createEmptyResume();
+    expect(hasResumeContent(empty)).toBe(false);
+    expect(hasResumeContent({ basics: { name: "   " } })).toBe(false);
+    expect(hasResumeContent({ basics: { name: "Ada" } })).toBe(true);
+    expect(hasResumeContent({ work: [{ name: "Acme" }] })).toBe(true);
+  });
+});
+
+describe("useThemeHelpers", () => {
+  it("formats URLs and date ranges cleanly", () => {
+    expect(displayUrl("https://www.example.com/")).toBe("example.com");
+    expect(displayUrl("http://example.com/path/")).toBe("example.com/path");
+    expect(formatDateRange("2020-01-01", "")).toBe("Jan 2020 – Present");
+    expect(formatDateRange("2020-01-01", "2022-06-01")).toBe("Jan 2020 – Jun 2022");
+    expect(formatDateRange("", "")).toBe("");
+  });
+
+  it("computes accent, font, density, and location from resume meta", () => {
+    const resume = ref(
+      normalizeResume({
+        basics: {
+          location: {
+            address: "123 Main",
+            city: "NYC",
+            region: "NY",
+            countryCode: "US",
+          },
+        },
+        meta: {
+          fontFamily: "mono",
+          density: "compact",
+        },
+      }),
+    );
+
+    const helpers = useThemeHelpers(resume, {
+      defaultAccentColor: "#111827",
+      densitySizes: {
+        compact: "text-[12px]",
+        standard: "text-[13px]",
+        spacious: "text-[14px]",
+      },
+    });
+
+    expect(helpers.accentColor.value).toBe("#111827");
+    expect(helpers.resolvedFontFamily.value).toContain("JetBrains Mono");
+    expect(helpers.densityClass.value).toBe("density-compact text-[12px]");
+    expect(helpers.formattedLocation.value).toBe("NYC, NY, US");
   });
 });

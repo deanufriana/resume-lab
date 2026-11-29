@@ -161,4 +161,28 @@
     border: none !important;
     background: #ffffff !important;
   }
+
+  body.pagedjs-printing #app {
+    display: none !important;
+  }
+
+  body.pagedjs-printing #pagedjs-print-root {
+    display: block !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    visibility: visible !important;
+  }
+
+  body.pagedjs-printing .pagedjs_pages {
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.pagedjs-printing .pagedjs_page {
+    margin: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
 }

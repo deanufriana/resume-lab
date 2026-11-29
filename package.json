@@ -16,6 +16,7 @@
     "jspdf": "^4.2.1",
     "lucide-vue-next": "^1.0.0",
     "modern-screenshot": "^4.7.0",
+    "pagedjs": "^0.4.3",
     "radix-vue": "^1.9.17",
     "tailwind-merge": "^3.5.0",
     "vue": "^3.5.22",

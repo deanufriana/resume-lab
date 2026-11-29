@@ -364,8 +364,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { Resume } from "../types/resume";
-import { formatDate } from "../utils/date";
 import { sanitizeUrl } from "../utils/url";
+import { useThemeHelpers } from "../composables/useThemeHelpers";
 
 interface Props {
   resumeData: Resume;
@@ -373,46 +373,24 @@ interface Props {
 
 const props = defineProps<Props>();
 
-const accentColor = computed(() => props.resumeData.meta?.accentColor || "#1f2937");
-
-const resolvedFontFamily = computed(() => {
-  const f = props.resumeData.meta?.fontFamily;
-  if (f === "sans") return '"Inter", system-ui, sans-serif';
-  if (f === "mono") return '"JetBrains Mono", monospace';
-  return '"Georgia", "Cambria", "Times New Roman", serif';
+const {
+  accentColor,
+  resolvedFontFamily,
+  densityClass,
+  formattedLocation,
+  displayUrl,
+  formatDate,
+  formatDateRange,
+} = useThemeHelpers(() => props.resumeData, {
+  defaultAccentColor: "#1f2937",
+  defaultFont: "serif",
+  densitySizes: {
+    compact: "text-[13px]",
+    standard: "text-[14px]",
+    spacious: "text-[15px]",
+  },
+  includeFullAddress: true,
 });
-
-const densityClass = computed(() => {
-  const d = props.resumeData.meta?.density || "standard";
-  if (d === "compact") return "density-compact text-[13px]";
-  if (d === "spacious") return "density-spacious text-[15px]";
-  return "density-standard text-[14px]";
-});
-
-const formattedLocation = computed(() => {
-  const loc = props.resumeData.basics?.location;
-  if (!loc) return "";
-  return [loc.address, loc.city, loc.region, loc.postalCode, loc.countryCode]
-    .filter(Boolean)
-    .join(", ");
-});
-
-function displayUrl(url?: string): string {
-  if (!url) return "";
-  return url
-    .trim()
-    .replace(/^https?:\/\/(www\.)?/i, "")
-    .replace(/\/+$/, "");
-}
-
-function formatDateRange(startDate?: string, endDate?: string): string {
-  const start = formatDate(startDate);
-  const end = formatDate(endDate);
-  if (!start && !end) return "";
-  if (start && end) return `${start} – ${end}`;
-  if (start) return `${start} – Present`;
-  return end;
-}
 
 const contactItems = computed(() => {
   const basics = props.resumeData.basics;
