@@ -2,7 +2,7 @@
 import { ref, watch, computed } from "vue";
 import type { Basics, Location, Profile } from "../../types/resume";
 import { Input, Label, Textarea, Button, Switch } from "../ui/index";
-import Draggable from "vuedraggable";
+import { VueDraggable } from "vue-draggable-plus";
 import { GripVertical, Plus, Trash2 } from "lucide-vue-next";
 
 const props = defineProps<{
@@ -230,56 +230,58 @@ function removeProfile(index: number) {
         </Button>
       </div>
 
-      <Draggable
+      <VueDraggable
         v-if="profilesList.length > 0"
         v-model="profilesList"
-        :item-key="getProfileKey"
         handle=".handle"
+        :animation="150"
         class="space-y-2.5"
       >
-        <template #item="{ element, index }: { element: Profile; index: number }">
-          <div class="flex items-start gap-2.5 p-3 border rounded-md bg-card">
-            <div class="handle cursor-grab active:cursor-grabbing mt-2">
-              <GripVertical class="w-4 h-4 text-muted-foreground" />
-            </div>
-            <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="space-y-1">
-                <Label class="text-xs">Network</Label>
-                <Input
-                  v-model="element.network"
-                  placeholder="LinkedIn"
-                  class="h-9 sm:h-8 text-base sm:text-xs"
-                />
-              </div>
-              <div class="space-y-1">
-                <Label class="text-xs">Username</Label>
-                <Input
-                  v-model="element.username"
-                  placeholder="johndoe"
-                  class="h-9 sm:h-8 text-base sm:text-xs"
-                />
-              </div>
-              <div class="space-y-1">
-                <Label class="text-xs">URL</Label>
-                <Input
-                  v-model="element.url"
-                  placeholder="https://..."
-                  class="h-9 sm:h-8 text-base sm:text-xs"
-                />
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              class="h-8 w-8 sm:h-7 sm:w-7 text-muted-foreground hover:text-destructive flex-shrink-0 touch-manipulation"
-              @click="removeProfile(index)"
-              aria-label="Remove profile"
-            >
-              <Trash2 class="w-4 h-4" />
-            </Button>
+        <div
+          v-for="(element, index) in profilesList"
+          :key="getProfileKey(element)"
+          class="flex items-start gap-2.5 p-3 border rounded-md bg-card"
+        >
+          <div class="handle cursor-grab active:cursor-grabbing mt-2">
+            <GripVertical class="w-4 h-4 text-muted-foreground" />
           </div>
-        </template>
-      </Draggable>
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="space-y-1">
+              <Label class="text-xs">Network</Label>
+              <Input
+                v-model="element.network"
+                placeholder="LinkedIn"
+                class="h-9 sm:h-8 text-base sm:text-xs"
+              />
+            </div>
+            <div class="space-y-1">
+              <Label class="text-xs">Username</Label>
+              <Input
+                v-model="element.username"
+                placeholder="johndoe"
+                class="h-9 sm:h-8 text-base sm:text-xs"
+              />
+            </div>
+            <div class="space-y-1">
+              <Label class="text-xs">URL</Label>
+              <Input
+                v-model="element.url"
+                placeholder="https://..."
+                class="h-9 sm:h-8 text-base sm:text-xs"
+              />
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="h-8 w-8 sm:h-7 sm:w-7 text-muted-foreground hover:text-destructive flex-shrink-0 touch-manipulation"
+            @click="removeProfile(index)"
+            aria-label="Remove profile"
+          >
+            <Trash2 class="w-4 h-4" />
+          </Button>
+        </div>
+      </VueDraggable>
     </div>
   </div>
 </template>

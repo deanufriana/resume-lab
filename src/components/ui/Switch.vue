@@ -1,34 +1,22 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
-import { useVModel } from "@vueuse/core";
 import { cn } from "../../utils/cn";
 
 const props = withDefaults(
   defineProps<{
-    modelValue?: boolean;
-    defaultValue?: boolean;
     disabled?: boolean;
     variant?: "default" | "amber";
     size?: "sm" | "default";
     class?: HTMLAttributes["class"];
   }>(),
   {
-    modelValue: undefined,
-    defaultValue: false,
     disabled: false,
     variant: "default",
     size: "default",
   },
 );
 
-const emit = defineEmits<{
-  (e: "update:modelValue", payload: boolean): void;
-}>();
-
-const checked = useVModel(props, "modelValue", emit, {
-  passive: true,
-  defaultValue: props.defaultValue,
-});
+const checked = defineModel<boolean>({ default: false });
 
 function toggle() {
   if (props.disabled) return;

@@ -1,6 +1,6 @@
 # Resume Lab
 
-A modern, JSON-first resume studio built with Vue 3, TypeScript, Vite+, and Tailwind CSS. Edit your resume in a 3-pane workspace with live A4 preview, customize typography and themes, and export ATS-friendly Vector PDFs or pixel-accurate downloads.
+A modern, JSON-first resume studio built with Vue 3, TypeScript, Vite+, and Tailwind CSS. Edit your resume in a 3-pane workspace with live A4 preview, customize typography and themes, and export ATS-friendly Vector PDFs.
 
 ## Features
 
@@ -9,9 +9,7 @@ A modern, JSON-first resume studio built with Vue 3, TypeScript, Vite+, and Tail
 - **Smart Form Controls**: Interactive tag pills for skills/keywords, auto-sizing drag-and-drop highlight rows with multi-line paste, month/year pickers, and a **Current** role toggle.
 - **3 ATS-Ready Themes + Customizer**: Switch between **Modern**, **Simple**, and **Professional** themes with live controls for Accent Color, Font (`Sans`, `Serif`, `Mono`), and Density (`Compact`, `Standard`, `Spacious`).
 - **Upwork Privacy Mode**: Toggle **Hide Contact** to strip email, phone, website, street address, and social links from the preview and exports while keeping your form data intact.
-- **Dual PDF Export**:
-  - **Vector PDF** (`window.print()`): Produces selectable, searchable text and clickable links for ATS parsers.
-  - **Download PDF** (`modern-screenshot` + `jsPDF`): 1-click A4 download with smart block-boundary pagination and `10mm` page margins.
+- **Vector PDF Export** (`Paged.js` + `window.print()`): Paginates into A4 pages and produces selectable, searchable text and clickable links for ATS parsers.
 - **Signature Studio**: Draw a signature, export an auto-cropped transparent (or white-background) PNG, or attach it directly to your resume footer.
 - **Auto-Save & Dark Mode**: Debounced `localStorage` persistence with a quiet `Saved` indicator and an animated dark/light theme toggle.
 
@@ -19,9 +17,9 @@ A modern, JSON-first resume studio built with Vue 3, TypeScript, Vite+, and Tail
 
 - **Vue 3** + **TypeScript**
 - **Vite+** (`vp`) — Unified toolchain (Vite, Rolldown, Vitest, Oxlint, Oxfmt)
-- **Tailwind CSS** + **Radix Vue** + **Lucide Vue Next**
-- **VueUse** & **vuedraggable**
-- **modern-screenshot** & **jsPDF**
+- **Tailwind CSS** + **Lucide Vue Next**
+- **VueUse** & **vue-draggable-plus**
+- **Paged.js**
 
 ## Getting Started
 

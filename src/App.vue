@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted } from "vue";
 import type { Resume } from "./types/resume";
 import Navbar from "./components/Navbar.vue";
+import ResumeForm from "./components/ResumeForm.vue";
 import JsonDrawer from "./components/JsonDrawer.vue";
 import SignatureModal from "./components/SignatureModal.vue";
 import AboutModal from "./components/AboutModal.vue";
@@ -240,19 +241,16 @@ function downloadJSON() {
     />
 
     <main class="flex-1 min-h-0 flex flex-col">
-      <router-view v-slot="{ Component }">
-        <component
-          :is="Component"
-          :resume-data="resumeData"
-          :themes="themes"
-          :theme-id="selectedThemeId"
-          @update="handleResumeUpdate"
-          @load-sample="requestLoadSample"
-          @open-json="isJsonOpen = true"
-          @clear-resume="requestClearResume"
-          @theme-change="handleThemeChange"
-        />
-      </router-view>
+      <ResumeForm
+        :resume-data="resumeData"
+        :themes="themes"
+        :theme-id="selectedThemeId"
+        @update="handleResumeUpdate"
+        @load-sample="requestLoadSample"
+        @open-json="isJsonOpen = true"
+        @clear-resume="requestClearResume"
+        @theme-change="handleThemeChange"
+      />
     </main>
 
     <JsonDrawer

@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import { type HTMLAttributes, computed } from "vue";
-import { Separator as RadixSeparator, type SeparatorProps } from "radix-vue";
+import type { HTMLAttributes } from "vue";
 import { cn } from "../../utils/cn";
 
-const props = defineProps<SeparatorProps & { class?: HTMLAttributes["class"] }>();
+interface Props {
+  orientation?: "horizontal" | "vertical";
+  decorative?: boolean;
+  class?: HTMLAttributes["class"];
+}
 
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props;
-
-  return delegated;
+const props = withDefaults(defineProps<Props>(), {
+  orientation: "horizontal",
+  decorative: true,
 });
 </script>
 
 <template>
-  <RadixSeparator
-    v-bind="delegatedProps"
+  <div
+    :role="props.decorative ? 'none' : 'separator'"
+    :aria-orientation="props.decorative ? undefined : props.orientation"
     :class="
       cn(
         'shrink-0 bg-border',

@@ -1,22 +1,12 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
-import { useVModel } from "@vueuse/core";
 import { cn } from "../../utils/cn";
 
 const props = defineProps<{
   class?: HTMLAttributes["class"];
-  defaultValue?: string;
-  modelValue?: string;
 }>();
 
-const emits = defineEmits<{
-  (e: "update:modelValue", payload: string): void;
-}>();
-
-const modelValue = useVModel(props, "modelValue", emits, {
-  passive: true,
-  defaultValue: props.defaultValue,
-});
+const modelValue = defineModel<string>({ default: "" });
 </script>
 
 <template>

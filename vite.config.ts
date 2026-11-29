@@ -1,5 +1,6 @@
 import { defineConfig, lazyPlugins } from "vite-plus";
 import vue from "@vitejs/plugin-vue";
+import tailwindcss from "@tailwindcss/vite";
 import { version } from "./package.json";
 
 // https://vite.dev/config/
@@ -13,7 +14,7 @@ export default defineConfig({
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
   },
-  plugins: lazyPlugins(() => [vue()]),
+  plugins: lazyPlugins(() => [vue(), tailwindcss()]),
   // Use relative paths for local builds (works with live servers)
   // Use VITE_BASE_PATH when set (for GitHub Pages deployment)
   base: process.env.VITE_BASE_PATH || "./",

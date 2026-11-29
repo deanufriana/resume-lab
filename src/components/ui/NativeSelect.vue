@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useVModel } from "@vueuse/core";
 import { type VariantProps, cva } from "class-variance-authority";
 import type { HTMLAttributes } from "vue";
 import { ChevronDown } from "lucide-vue-next";
@@ -29,8 +28,6 @@ const nativeSelectVariants = cva(
 );
 
 interface Props {
-  defaultValue?: string | number;
-  modelValue?: string | number;
   class?: HTMLAttributes["class"];
   variant?: VariantProps<typeof nativeSelectVariants>["variant"];
   size?: VariantProps<typeof nativeSelectVariants>["size"];
@@ -41,14 +38,7 @@ const props = withDefaults(defineProps<Props>(), {
   size: "default",
 });
 
-const emits = defineEmits<{
-  (e: "update:modelValue", payload: string | number): void;
-}>();
-
-const modelValue = useVModel(props, "modelValue", emits, {
-  passive: true,
-  defaultValue: props.defaultValue,
-});
+const modelValue = defineModel<string | number>();
 </script>
 
 <template>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from "vue";
+import { computed, type Component, type HTMLAttributes } from "vue";
 import { cn } from "../../utils/cn";
-import { Primitive, type PrimitiveProps } from "radix-vue";
 import { type VariantProps, cva } from "class-variance-authority";
 
 const buttonVariants = cva(
@@ -30,7 +29,8 @@ const buttonVariants = cva(
   },
 );
 
-interface Props extends PrimitiveProps {
+interface Props {
+  as?: string | Component;
   variant?: VariantProps<typeof buttonVariants>["variant"];
   size?: VariantProps<typeof buttonVariants>["size"];
   class?: HTMLAttributes["class"];
@@ -48,22 +48,23 @@ const props = withDefaults(defineProps<Props>(), {
   as: "button",
 });
 
+const delegatedProps = computed(() => {
+  const { as: _as, variant: _variant, size: _size, class: _class, ...delegated } = props;
+  return delegated;
+});
+
 const emit = defineEmits<{
   (e: "click", event: MouseEvent): void;
 }>();
 </script>
 
 <template>
-  <Primitive
-    :as="props.as"
-    :as-child="props.asChild"
+  <component
+    :is="props.as"
+    v-bind="delegatedProps"
     :class="cn(buttonVariants({ variant, size }), props.class)"
-    v-bind="{
-      ...(props.title !== undefined ? { title: props.title } : {}),
-      ...(props.style !== undefined ? { style: props.style } : {}),
-    }"
-    v-on="{ click: (e: MouseEvent) => emit('click', e) }"
+    @click="(e: MouseEvent) => emit('click', e)"
   >
     <slot />
-  </Primitive>
+  </component>
 </template>

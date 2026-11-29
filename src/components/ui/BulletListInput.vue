@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue";
-import Draggable from "vuedraggable";
+import { VueDraggable } from "vue-draggable-plus";
 import { GripVertical, Plus, X } from "lucide-vue-next";
 import Button from "./Button.vue";
 
@@ -122,45 +122,47 @@ function handlePaste(e: ClipboardEvent, index: number) {
 
 <template>
   <div class="space-y-2">
-    <Draggable
+    <VueDraggable
       v-if="rows.length > 0"
       v-model="rows"
-      item-key="id"
       handle=".bullet-handle"
+      :animation="150"
       class="space-y-1.5"
-      @update:model-value="emitRows"
+      @update="emitRows"
     >
-      <template #item="{ element, index }: { element: BulletRow; index: number }">
-        <div class="flex items-start gap-1.5 group">
-          <div
-            class="bullet-handle cursor-grab active:cursor-grabbing pt-2 text-muted-foreground/60 hover:text-foreground flex-shrink-0"
-            title="Drag to reorder"
-          >
-            <GripVertical class="w-3.5 h-3.5" />
-          </div>
-          <textarea
-            :ref="(el) => setInputRef(element.id, el)"
-            rows="1"
-            :value="element.text"
-            :placeholder="placeholder"
-            @input="updateItem(index, ($event.target as HTMLTextAreaElement).value)"
-            @keydown="handleKeydown($event, index)"
-            @paste="handlePaste($event, index)"
-            class="auto-fit-textarea flex-1 min-h-[38px] sm:min-h-[34px] rounded-md border border-input bg-transparent px-2.5 py-1.5 text-base sm:text-xs leading-relaxed transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            class="h-8 w-8 sm:h-7 sm:w-7 mt-0.5 text-muted-foreground hover:text-destructive flex-shrink-0"
-            @click="removeItem(index)"
-            aria-label="Remove highlight"
-          >
-            <X class="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-          </Button>
+      <div
+        v-for="(element, index) in rows"
+        :key="element.id"
+        class="flex items-start gap-1.5 group"
+      >
+        <div
+          class="bullet-handle cursor-grab active:cursor-grabbing pt-2 text-muted-foreground/60 hover:text-foreground flex-shrink-0"
+          title="Drag to reorder"
+        >
+          <GripVertical class="w-3.5 h-3.5" />
         </div>
-      </template>
-    </Draggable>
+        <textarea
+          :ref="(el) => setInputRef(element.id, el)"
+          rows="1"
+          :value="element.text"
+          :placeholder="placeholder"
+          @input="updateItem(index, ($event.target as HTMLTextAreaElement).value)"
+          @keydown="handleKeydown($event, index)"
+          @paste="handlePaste($event, index)"
+          class="auto-fit-textarea flex-1 min-h-[38px] sm:min-h-[34px] rounded-md border border-input bg-transparent px-2.5 py-1.5 text-base sm:text-xs leading-relaxed transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
+        />
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          class="h-8 w-8 sm:h-7 sm:w-7 mt-0.5 text-muted-foreground hover:text-destructive flex-shrink-0"
+          @click="removeItem(index)"
+          aria-label="Remove highlight"
+        >
+          <X class="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+        </Button>
+      </div>
+    </VueDraggable>
 
     <Button
       type="button"

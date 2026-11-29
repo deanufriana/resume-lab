@@ -484,6 +484,8 @@ const {
 </script>
 
 <style scoped>
+@reference "../style.css";
+
 .density-compact {
   line-height: 1.35;
 }
