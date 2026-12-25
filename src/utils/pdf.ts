@@ -19,7 +19,7 @@ h1, h2, h3, h4 {
 }
 `;
 
-function buildResumeFilenameBase(resumeData: Resume): string {
+export function buildResumeFilenameBase(resumeData: Resume): string {
   const name = resumeData.basics?.name?.trim();
   return name ? `${name.replace(/\s+/g, "_")}_Resume` : "Resume";
 }
@@ -95,9 +95,11 @@ export async function printResumeWithPagedJS(
 
     await new Promise<void>((resolve) => {
       let cleaned = false;
+      let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
       const finish = () => {
         if (cleaned) return;
         cleaned = true;
+        if (fallbackTimer !== undefined) clearTimeout(fallbackTimer);
         window.removeEventListener("afterprint", finish);
         cleanupPagedArtifacts(printRoot, previousTitle);
         resolve();
@@ -105,8 +107,8 @@ export async function printResumeWithPagedJS(
 
       window.addEventListener("afterprint", finish, { once: true });
       window.print();
-      // Fallback in case a browser/webview doesn't dispatch afterprint
-      setTimeout(finish, 1000);
+      // Generous fallback so the print dialog isn't torn down mid-preview on non-blocking browsers
+      fallbackTimer = setTimeout(finish, 60_000);
     });
   } catch (error) {
     cleanupPagedArtifacts(printRoot, previousTitle);

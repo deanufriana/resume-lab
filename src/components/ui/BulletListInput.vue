@@ -2,6 +2,7 @@
 import { nextTick, ref, watch } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import { GripVertical, Plus, X } from "lucide-vue-next";
+import { parsePastedBullets } from "../../utils/resume";
 import Button from "./Button.vue";
 
 interface BulletRow {
@@ -9,29 +10,25 @@ interface BulletRow {
   text: string;
 }
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
-    modelValue?: string[];
     placeholder?: string;
     addLabel?: string;
   }>(),
   {
-    modelValue: () => [],
     placeholder: "Describe an achievement or responsibility...",
     addLabel: "Add highlight",
   },
 );
 
-const emit = defineEmits<{
-  (e: "update:modelValue", value: string[]): void;
-}>();
+const modelValue = defineModel<string[]>({ default: () => [] });
 
 let nextId = 1;
-const rows = ref<BulletRow[]>((props.modelValue || []).map((text) => ({ id: nextId++, text })));
+const rows = ref<BulletRow[]>(modelValue.value.map((text) => ({ id: nextId++, text })));
 const inputRefs = ref<Record<number, HTMLTextAreaElement | null>>({});
 
 watch(
-  () => props.modelValue,
+  modelValue,
   (val) => {
     const incoming = val || [];
     const current = rows.value.map((r) => r.text);
@@ -46,10 +43,7 @@ watch(
 );
 
 function emitRows() {
-  emit(
-    "update:modelValue",
-    rows.value.map((r) => r.text),
-  );
+  modelValue.value = rows.value.map((r) => r.text);
 }
 
 function setInputRef(id: number, el: unknown) {
@@ -98,13 +92,7 @@ function handleKeydown(e: KeyboardEvent, index: number) {
 
 function handlePaste(e: ClipboardEvent, index: number) {
   const pasted = e.clipboardData?.getData("text/plain") || "";
-  if (!pasted.includes("\n")) return;
-
-  const lines = pasted
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^\s*(?:[•\-*]|\d+[.)])\s+/, "").trim())
-    .filter(Boolean);
-
+  const lines = parsePastedBullets(pasted);
   if (lines.length <= 1) return;
 
   e.preventDefault();

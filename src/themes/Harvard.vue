@@ -339,22 +339,7 @@
       </div>
     </section>
 
-    <!-- Optional Signature Footer -->
-    <footer
-      v-if="resumeData.meta?.showSignature && resumeData.meta?.signatureDataUrl"
-      class="mt-6 pt-3 border-t border-gray-300 flex justify-end break-inside-avoid"
-    >
-      <div class="text-center">
-        <img
-          :src="resumeData.meta.signatureDataUrl"
-          alt="Signature"
-          class="h-11 object-contain mx-auto"
-        />
-        <div class="text-[11px] text-gray-700 mt-1 border-t border-gray-400 pt-1 px-4">
-          {{ resumeData.basics?.name }}
-        </div>
-      </div>
-    </footer>
+    <SignatureFooter :resume-data="resumeData" compact />
   </div>
 </template>
 
@@ -362,7 +347,8 @@
 import { computed } from "vue";
 import type { Resume } from "../types/resume";
 import { sanitizeUrl } from "../utils/url";
-import { useThemeHelpers } from "../composables/useThemeHelpers";
+import { buildContactItems, useThemeHelpers } from "../composables/useThemeHelpers";
+import SignatureFooter from "./SignatureFooter.vue";
 
 const props = defineProps<{
   resumeData: Resume;
@@ -386,42 +372,11 @@ const {
   },
 });
 
-const contactItems = computed(() => {
-  const basics = props.resumeData.basics;
-  const items: Array<{ key: string; label: string; href?: string }> = [];
-
-  if (formattedLocation.value) {
-    items.push({ key: "location", label: formattedLocation.value });
-  }
-  if (basics?.phone) {
-    items.push({ key: "phone", label: basics.phone, href: `tel:${basics.phone}` });
-  }
-  if (basics?.email) {
-    items.push({ key: "email", label: basics.email, href: `mailto:${basics.email}` });
-  }
-  if (basics?.url) {
-    items.push({
-      key: "url",
-      label: displayUrl(basics.url),
-      href: sanitizeUrl(basics.url),
-    });
-  }
-  if (basics?.profiles?.length) {
-    basics.profiles.forEach((profile, index) => {
-      const label = [profile.network, profile.username || displayUrl(profile.url)]
-        .filter(Boolean)
-        .join(": ");
-      if (!label) return;
-      items.push({
-        key: `profile-${index}`,
-        label,
-        href: profile.url ? sanitizeUrl(profile.url) : undefined,
-      });
-    });
-  }
-
-  return items;
-});
+const contactItems = computed(() =>
+  buildContactItems(props.resumeData.basics, formattedLocation.value, {
+    locationFirst: true,
+  }),
+);
 </script>
 
 <style scoped>

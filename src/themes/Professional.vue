@@ -434,22 +434,7 @@
       </div>
     </section>
 
-    <!-- Optional Signature Footer -->
-    <footer
-      v-if="resumeData.meta?.showSignature && resumeData.meta?.signatureDataUrl"
-      class="mt-8 pt-4 border-t border-gray-200 flex justify-end break-inside-avoid"
-    >
-      <div class="text-center">
-        <img
-          :src="resumeData.meta.signatureDataUrl"
-          alt="Signature"
-          class="h-12 object-contain mx-auto"
-        />
-        <div class="text-xs font-bold text-gray-700 mt-1 border-t border-gray-400 pt-1 px-4">
-          {{ resumeData.basics?.name }}
-        </div>
-      </div>
-    </footer>
+    <SignatureFooter :resume-data="resumeData" />
   </div>
 </template>
 
@@ -457,6 +442,7 @@
 import type { Resume } from "../types/resume";
 import { sanitizeUrl } from "../utils/url";
 import { useThemeHelpers } from "../composables/useThemeHelpers";
+import SignatureFooter from "./SignatureFooter.vue";
 
 interface Props {
   resumeData: Resume;
@@ -484,8 +470,6 @@ const {
 </script>
 
 <style scoped>
-@reference "../style.css";
-
 .density-compact {
   line-height: 1.35;
 }
@@ -512,13 +496,22 @@ const {
 }
 
 .section-title {
-  @apply text-xs font-black uppercase tracking-[0.18em] mb-4 flex items-center gap-3;
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   color: var(--resume-accent, #4b5563);
 }
 
 .section-title::after {
   content: "";
-  @apply flex-1 h-[2px] bg-gray-200;
+  flex: 1;
+  height: 2px;
+  background-color: #e5e7eb;
 }
 
 /* Custom List Styles */

@@ -226,7 +226,7 @@ function downloadJSON() {
 </script>
 
 <template>
-  <div class="h-[100dvh] bg-background text-foreground flex flex-col overflow-hidden">
+  <div class="h-dvh bg-background text-foreground flex flex-col overflow-hidden">
     <Navbar
       :save-status="saveStatus"
       :has-content="hasResumeContent"

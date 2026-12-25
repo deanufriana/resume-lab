@@ -1,36 +1,31 @@
 <script setup lang="ts">
-import { type VariantProps, cva } from "class-variance-authority";
 import type { HTMLAttributes } from "vue";
 import { ChevronDown } from "lucide-vue-next";
 import { cn } from "../../utils/cn";
 
-const nativeSelectVariants = cva(
-  "block w-full appearance-none rounded-md text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 group-hover:border-border cursor-pointer",
-  {
-    variants: {
-      variant: {
-        default: "border border-input bg-background hover:bg-accent/50 focus:border-ring",
-        outline: "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 border-transparent",
-      },
-      size: {
-        default: "h-9 pl-3 pr-8 text-base sm:text-sm",
-        sm: "h-8 sm:h-7 pl-2.5 pr-7 text-base sm:text-xs",
-        lg: "h-10 pl-4 pr-9 text-base sm:text-sm",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  },
-);
+defineOptions({
+  inheritAttrs: false,
+});
+
+const BASE_CLASSES =
+  "block w-full appearance-none rounded-md text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 group-hover:border-border cursor-pointer";
+
+const VARIANT_CLASSES = {
+  default: "border border-input bg-background hover:bg-accent/50 focus:border-ring",
+  outline: "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
+  secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 border-transparent",
+} as const;
+
+const SIZE_CLASSES = {
+  default: "h-9 pl-3 pr-8 text-base sm:text-sm",
+  sm: "h-8 sm:h-7 pl-2.5 pr-7 text-base sm:text-xs",
+  lg: "h-10 pl-4 pr-9 text-base sm:text-sm",
+} as const;
 
 interface Props {
   class?: HTMLAttributes["class"];
-  variant?: VariantProps<typeof nativeSelectVariants>["variant"];
-  size?: VariantProps<typeof nativeSelectVariants>["size"];
+  variant?: keyof typeof VARIANT_CLASSES;
+  size?: keyof typeof SIZE_CLASSES;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -46,7 +41,9 @@ const modelValue = defineModel<string | number>();
     <select
       v-model="modelValue"
       v-bind="$attrs"
-      :class="cn(nativeSelectVariants({ variant, size }), props.class)"
+      :class="
+        cn(BASE_CLASSES, VARIANT_CLASSES[props.variant], SIZE_CLASSES[props.size], props.class)
+      "
     >
       <slot />
     </select>

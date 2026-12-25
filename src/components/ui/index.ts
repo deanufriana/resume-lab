@@ -8,7 +8,6 @@ export { default as CardHeader } from "./CardHeader.vue";
 export { default as CardTitle } from "./CardTitle.vue";
 export { default as CardContent } from "./CardContent.vue";
 export { default as NativeSelect } from "./NativeSelect.vue";
-export { default as NativeSelectOption } from "./NativeSelectOption.vue";
 export { default as EmptyState } from "./EmptyState.vue";
 export { default as TagInput } from "./TagInput.vue";
 export { default as BulletListInput } from "./BulletListInput.vue";

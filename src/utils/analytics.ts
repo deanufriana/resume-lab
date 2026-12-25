@@ -58,28 +58,12 @@ export const trackEvent = (
 };
 
 /**
- * Track a page view
- */
-export const trackPageView = (pagePath: string, pageTitle?: string) => {
-  if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("config", "G-T8Z2LRL8SG", {
-      page_path: pagePath,
-      page_title: pageTitle,
-    });
-  }
-};
-
-/**
  * Common App Events
  */
 export const Analytics = {
   // Resume Actions
   trackResumeUpload: (fileName?: string) => {
     trackEvent("resume_upload", "resume", fileName);
-  },
-
-  trackResumeUpdate: () => {
-    trackEvent("resume_update", "resume");
   },
 
   trackPDFExport: () => {

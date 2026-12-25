@@ -1,13 +1,22 @@
-import { describe, expect, it, beforeEach } from "vite-plus/test";
-import { ref } from "vue";
+import { describe, expect, it, beforeEach, afterEach, vi } from "vite-plus/test";
+import { nextTick, ref } from "vue";
+import { cn } from "./cn";
 import { formatDate, toMonthInput } from "./date";
 import { stripContactInfo } from "./privacy";
 import { sanitizeUrl } from "./url";
 import { saveResumeToStorage, loadResumeFromStorage, clearResumeFromStorage } from "./storage";
+import { useDarkMode } from "../composables/useDarkMode";
 import { useStableList } from "../composables/useStableList";
+import { useToast } from "../composables/useToast";
 import { parseGistId, getGistParamFromLocation, fetchResumeFromGist } from "./gist";
-import { createEmptyResume, hasResumeContent, normalizeResume } from "./resume";
-import { displayUrl, formatDateRange, useThemeHelpers } from "../composables/useThemeHelpers";
+import { createEmptyResume, hasResumeContent, normalizeResume, parsePastedBullets } from "./resume";
+import { buildResumeFilenameBase } from "./pdf";
+import {
+  buildContactItems,
+  displayUrl,
+  formatDateRange,
+  useThemeHelpers,
+} from "../composables/useThemeHelpers";
 
 describe("formatDate", () => {
   it("formats ISO dates in UTC without timezone shift", () => {
@@ -323,5 +332,149 @@ describe("useThemeHelpers", () => {
     expect(helpers.resolvedFontFamily.value).toContain("JetBrains Mono");
     expect(helpers.densityClass.value).toBe("density-compact text-[12px]");
     expect(helpers.formattedLocation.value).toBe("NYC, NY, US");
+  });
+
+  it("builds ordered contact items with optional location and accent flags", () => {
+    const basics = {
+      email: "ada@example.com",
+      phone: "+123",
+      url: "https://ada.dev",
+      profiles: [{ network: "GitHub", username: "ada", url: "https://github.com/ada" }],
+    };
+
+    const harvard = buildContactItems(basics, "London, UK", { locationFirst: true });
+    expect(harvard.map((i) => i.key)).toEqual(["location", "phone", "email", "url", "profile-0"]);
+
+    const modern = buildContactItems(basics, "London, UK", {
+      includeLocation: false,
+      accentLinks: true,
+    });
+    expect(modern.map((i) => i.key)).toEqual(["email", "phone", "url", "profile-0"]);
+    expect(modern.find((i) => i.key === "url")?.accent).toBe(true);
+  });
+});
+
+describe("parsePastedBullets", () => {
+  it("strips bullet symbols and numbered prefixes from multi-line pastes", () => {
+    expect(parsePastedBullets("• Built API\n- Cut latency\n* Added tests\n1. Shipped v2")).toEqual([
+      "Built API",
+      "Cut latency",
+      "Added tests",
+      "Shipped v2",
+    ]);
+    expect(parsePastedBullets("single line")).toEqual([]);
+  });
+});
+
+describe("buildResumeFilenameBase", () => {
+  it("sanitizes resume name or falls back to Resume", () => {
+    expect(buildResumeFilenameBase({ basics: { name: "Jane  Doe" } })).toBe("Jane_Doe_Resume");
+    expect(buildResumeFilenameBase({ basics: { name: "   " } })).toBe("Resume");
+    expect(buildResumeFilenameBase({})).toBe("Resume");
+  });
+});
+
+describe("useToast", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    const { toasts, removeToast } = useToast();
+    while (toasts.value.length > 0) {
+      removeToast(toasts.value[0].id);
+    }
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("caps active toasts at 5 and pauses/resumes timers accurately", () => {
+    const toast = useToast();
+    for (let i = 1; i <= 6; i++) {
+      toast.info(`msg-${i}`, 1000);
+    }
+    expect(toast.toasts.value.map((t) => t.message)).toEqual([
+      "msg-2",
+      "msg-3",
+      "msg-4",
+      "msg-5",
+      "msg-6",
+    ]);
+
+    const firstId = toast.toasts.value[0].id;
+    vi.advanceTimersByTime(400);
+    toast.pauseToast(firstId);
+    vi.advanceTimersByTime(2000);
+    expect(toast.toasts.value.some((t) => t.id === firstId)).toBe(true);
+
+    toast.resumeToast(firstId);
+    vi.advanceTimersByTime(599);
+    expect(toast.toasts.value.some((t) => t.id === firstId)).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(toast.toasts.value.some((t) => t.id === firstId)).toBe(false);
+  });
+});
+
+describe("cn", () => {
+  it("flattens nested arrays/objects and merges conflicting Tailwind classes", () => {
+    expect(cn("px-2 py-1", ["px-4", { "font-bold": true, hidden: false }], undefined)).toBe(
+      "py-1 px-4 font-bold",
+    );
+  });
+});
+
+describe("useDarkMode", () => {
+  const store = new Map<string, string>();
+  const classes = new Set<string>();
+  let prefersDark = false;
+
+  beforeEach(() => {
+    store.clear();
+    classes.clear();
+    prefersDark = false;
+
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+    });
+    vi.stubGlobal("window", {
+      matchMedia: () => ({ matches: prefersDark }),
+    });
+    vi.stubGlobal("document", {
+      documentElement: {
+        classList: {
+          toggle: (name: string, force?: boolean) => {
+            if (force) classes.add(name);
+            else classes.delete(name);
+          },
+        },
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("respects stored dark/light values, falls back to matchMedia on auto, and persists changes", async () => {
+    store.set("vueuse-color-scheme", "dark");
+    const darkMode = useDarkMode();
+    expect(darkMode.value).toBe(true);
+    expect(classes.has("dark")).toBe(true);
+
+    darkMode.value = false;
+    await nextTick();
+    expect(store.get("vueuse-color-scheme")).toBe("light");
+    expect(classes.has("dark")).toBe(false);
+
+    store.set("vueuse-color-scheme", "auto");
+    prefersDark = true;
+    const autoMode = useDarkMode();
+    expect(autoMode.value).toBe(true);
+    expect(classes.has("dark")).toBe(true);
   });
 });

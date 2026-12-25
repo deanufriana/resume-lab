@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { ref, watch, toRaw } from "vue";
 import type { Resume } from "../../types/resume";
 import { toMonthInput } from "../../utils/date";
 import {
@@ -24,13 +24,13 @@ const emit = defineEmits<{
   (e: "update:resume", value: Resume): void;
 }>();
 
-const localResume = ref<Resume>(JSON.parse(JSON.stringify(props.resume)));
+const localResume = ref<Resume>(structuredClone(toRaw(props.resume)));
 
 watch(
   () => props.resume,
   (newValue) => {
-    if (JSON.stringify(newValue) !== JSON.stringify(localResume.value)) {
-      localResume.value = JSON.parse(JSON.stringify(newValue));
+    if (JSON.stringify(toRaw(newValue)) !== JSON.stringify(toRaw(localResume.value))) {
+      localResume.value = structuredClone(toRaw(newValue));
     }
   },
   { deep: true },
@@ -39,8 +39,8 @@ watch(
 watch(
   localResume,
   (newValue) => {
-    if (JSON.stringify(newValue) !== JSON.stringify(props.resume)) {
-      emit("update:resume", JSON.parse(JSON.stringify(newValue)));
+    if (JSON.stringify(toRaw(newValue)) !== JSON.stringify(toRaw(props.resume))) {
+      emit("update:resume", structuredClone(toRaw(newValue)));
     }
   },
   { deep: true },

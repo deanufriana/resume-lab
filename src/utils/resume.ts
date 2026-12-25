@@ -55,6 +55,18 @@ export function hasResumeContent(resume: Resume): boolean {
   );
 }
 
+/**
+ * Splits multi-line pasted text into cleaned bullet items, stripping leading
+ * bullet symbols (•, -, *) and numbered prefixes (1., 2)).
+ */
+export function parsePastedBullets(pasted: string): string[] {
+  if (!pasted.includes("\n")) return [];
+  return pasted
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:[•\-*]|\d+[.)])\s+/, "").trim())
+    .filter(Boolean);
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }

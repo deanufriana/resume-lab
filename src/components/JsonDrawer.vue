@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { onKeyStroke } from "@vueuse/core";
+import { useEscapeKey } from "../composables/useEscapeKey";
 import {
   X,
   Copy,
@@ -37,7 +37,7 @@ const fileInput = ref<HTMLInputElement | null>(null);
 const gistInput = ref("");
 const isLoadingGist = ref(false);
 
-onKeyStroke("Escape", () => {
+useEscapeKey(() => {
   if (props.open) emit("close");
 });
 

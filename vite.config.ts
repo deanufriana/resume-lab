@@ -21,4 +21,8 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },
+  build: {
+    // pagedjs is lazy-loaded on PDF export and slightly exceeds 500 kB
+    chunkSizeWarningLimit: 600,
+  },
 });

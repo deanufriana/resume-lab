@@ -2,13 +2,10 @@
 import Button from "./Button.vue";
 
 defineProps<{
-  modelValue: T;
   options: readonly T[];
 }>();
 
-const emit = defineEmits<{
-  (e: "update:modelValue", value: T): void;
-}>();
+const modelValue = defineModel<T>({ required: true });
 </script>
 
 <template>
@@ -18,7 +15,7 @@ const emit = defineEmits<{
       :key="option"
       variant="ghost"
       size="sm"
-      @click="emit('update:modelValue', option)"
+      @click="modelValue = option"
       :class="[
         'h-6 px-2 py-0 text-[11px] rounded capitalize',
         modelValue === option

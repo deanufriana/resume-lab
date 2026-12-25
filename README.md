@@ -5,9 +5,9 @@ A modern, JSON-first resume studio built with Vue 3, TypeScript, Vite+, and Tail
 ## Features
 
 - **3-Pane Studio Workspace**: Left section rail, center form editor, and live zoomable A4 canvas side-by-side on desktop (with a compact `Edit | Preview` switcher on mobile).
-- **Live JSON Drawer & Sample Loader**: Inspect, edit, paste, import, or download raw JSON Resume data in real time, or load a sample resume in one click.
+- **Live JSON Drawer & Sample Loader**: Inspect, edit, paste, import, download raw JSON Resume data, or load from a GitHub Gist URL/ID (including a one-click sample resume).
 - **Smart Form Controls**: Interactive tag pills for skills/keywords, auto-sizing drag-and-drop highlight rows with multi-line paste, month/year pickers, and a **Current** role toggle.
-- **3 ATS-Ready Themes + Customizer**: Switch between **Modern**, **Simple**, and **Professional** themes with live controls for Accent Color, Font (`Sans`, `Serif`, `Mono`), and Density (`Compact`, `Standard`, `Spacious`).
+- **5 ATS-Ready Themes + Customizer**: Switch between **Modern**, **Simple**, **Professional**, **Technical**, and **Harvard** themes with live controls for Accent Color, Font (`Sans`, `Serif`, `Mono`), and Density (`Compact`, `Standard`, `Spacious`).
 - **Upwork Privacy Mode**: Toggle **Hide Contact** to strip email, phone, website, street address, and social links from the preview and exports while keeping your form data intact.
 - **Vector PDF Export** (`Paged.js` + `window.print()`): Paginates into A4 pages and produces selectable, searchable text and clickable links for ATS parsers.
 - **Signature Studio**: Draw a signature, export an auto-cropped transparent (or white-background) PNG, or attach it directly to your resume footer.
@@ -18,14 +18,14 @@ A modern, JSON-first resume studio built with Vue 3, TypeScript, Vite+, and Tail
 - **Vue 3** + **TypeScript**
 - **Vite+** (`vp`) — Unified toolchain (Vite, Rolldown, Vitest, Oxlint, Oxfmt)
 - **Tailwind CSS** + **Lucide Vue Next**
-- **VueUse** & **vue-draggable-plus**
+- **vue-draggable-plus**
 - **Paged.js**
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+ and [Vite+](https://viteplus.dev/guide/) (`vp`)
+- Node.js 22+ and [Vite+](https://viteplus.dev/guide/) (`vp`)
 
 ### Installation
 
@@ -58,8 +58,7 @@ vp run build
 3. **Customize Canvas**: Use the toolbar above the A4 preview to switch themes, pick an accent color, adjust font family or spacing density, toggle **Hide Contact**, or change preview zoom (`Fit`, `75%`–`115%`).
 4. **Signature (Optional)**: Open **Signature** in the top bar to draw, export an auto-cropped PNG, or toggle **Include signature on resume footer**.
 5. **Export**:
-   - Click **Vector PDF** for a selectable-text, clickable-link PDF via the browser print dialog.
-   - Click **Download PDF** for an instant multi-page A4 download matching the preview.
+   - Click **Download PDF** to paginate with Paged.js and save a selectable-text, clickable-link A4 PDF via the browser print dialog.
 
 ## JSON Format
 
@@ -112,11 +111,10 @@ resume-lab/
 │   │   ├── ResumePreview.vue  # Scaled A4 canvas with page-break markers
 │   │   ├── SignatureModal.vue
 │   │   └── StudioRail.vue
-│   ├── themes/                # Modern.vue, Simple.vue, Professional.vue
-│   ├── composables/           # useResumePreview, useStableList, useToast
+│   ├── themes/                # Modern, Simple, Professional, Technical, Harvard + SignatureFooter
+│   ├── composables/           # useDarkMode, useEscapeKey, useStableList, useThemeHelpers, useToast
 │   ├── types/                 # TypeScript interfaces
-│   ├── utils/                 # pdf, privacy, date, storage, url, analytics + tests
-│   ├── data/                  # Sample resume.json
+│   ├── utils/                 # pdf, privacy, date, gist, resume, storage, url, analytics + tests
 │   ├── App.vue
 │   └── main.ts
 └── vite.config.ts
@@ -124,7 +122,7 @@ resume-lab/
 
 ## Deployment
 
-This project is configured for **GitHub Pages** via GitHub Actions. Pushing to `main` automatically triggers a build and deployment.
+This project is configured for **GitHub Pages** via GitHub Actions. Trigger the **Deploy to GitHub Pages** workflow manually (`workflow_dispatch`) from the Actions tab to bump the version, run checks/tests, build, and deploy.
 
 ## License
 

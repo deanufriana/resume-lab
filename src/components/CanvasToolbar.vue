@@ -2,7 +2,7 @@
 import { EyeOff } from "lucide-vue-next";
 import type { Meta } from "../types/resume";
 import type { Theme } from "../themes";
-import { Button, NativeSelect, NativeSelectOption, SegmentedControl, Switch } from "./ui/index";
+import { Button, NativeSelect, SegmentedControl, Switch } from "./ui/index";
 
 const accentColors = [
   { name: "Blue", value: "#2563eb" },
@@ -28,8 +28,10 @@ const emit = defineEmits<{
   (e: "update:zoom", zoom: "fit" | number): void;
 }>();
 
-const resolvedFont = () =>
-  props.meta?.fontFamily || (props.themeId === "simple" ? "serif" : "sans");
+const resolvedFont = () => {
+  if (props.meta?.fontFamily) return props.meta.fontFamily;
+  return props.themes?.find((t) => t.id === props.themeId)?.defaultFont ?? "sans";
+};
 </script>
 
 <template>
@@ -42,9 +44,14 @@ const resolvedFont = () =>
         :model-value="props.themeId"
         @update:model-value="(v) => emit('theme-change', String(v))"
       >
-        <NativeSelectOption v-for="theme in props.themes" :key="theme.id" :value="theme.id">
+        <option
+          v-for="theme in props.themes"
+          :key="theme.id"
+          :value="theme.id"
+          class="bg-background text-foreground"
+        >
           {{ theme.name }}
-        </NativeSelectOption>
+        </option>
       </NativeSelect>
 
       <!-- Accent Color Swatches with enlarged touch target -->
@@ -104,11 +111,11 @@ const resolvedFont = () =>
         @update:model-value="(v) => emit('update:zoom', v === 'fit' ? 'fit' : Number(v))"
         aria-label="Preview zoom"
       >
-        <NativeSelectOption value="fit">Fit</NativeSelectOption>
-        <NativeSelectOption :value="0.75">75%</NativeSelectOption>
-        <NativeSelectOption :value="0.9">90%</NativeSelectOption>
-        <NativeSelectOption :value="1">100%</NativeSelectOption>
-        <NativeSelectOption :value="1.15">115%</NativeSelectOption>
+        <option value="fit" class="bg-background text-foreground">Fit</option>
+        <option :value="0.75" class="bg-background text-foreground">75%</option>
+        <option :value="0.9" class="bg-background text-foreground">90%</option>
+        <option :value="1" class="bg-background text-foreground">100%</option>
+        <option :value="1.15" class="bg-background text-foreground">115%</option>
       </NativeSelect>
     </div>
   </div>

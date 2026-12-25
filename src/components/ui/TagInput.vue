@@ -3,20 +3,16 @@ import { ref } from "vue";
 import { X } from "lucide-vue-next";
 import Button from "./Button.vue";
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
-    modelValue?: string[];
     placeholder?: string;
   }>(),
   {
-    modelValue: () => [],
     placeholder: "Type and press Enter...",
   },
 );
 
-const emit = defineEmits<{
-  (e: "update:modelValue", value: string[]): void;
-}>();
+const modelValue = defineModel<string[]>({ default: () => [] });
 
 const inputText = ref("");
 
@@ -27,15 +23,15 @@ function addTag(raw: string) {
     .filter(Boolean);
   if (parts.length === 0) return;
 
-  const existing = new Set(props.modelValue || []);
-  const next = [...(props.modelValue || [])];
+  const existing = new Set(modelValue.value);
+  const next = [...modelValue.value];
   for (const part of parts) {
     if (!existing.has(part)) {
       next.push(part);
       existing.add(part);
     }
   }
-  emit("update:modelValue", next);
+  modelValue.value = next;
   inputText.value = "";
 }
 
@@ -43,8 +39,8 @@ function handleKeydown(e: KeyboardEvent) {
   if (e.key === "Enter" || e.key === ",") {
     e.preventDefault();
     addTag(inputText.value);
-  } else if (e.key === "Backspace" && inputText.value === "" && props.modelValue?.length) {
-    removeTag(props.modelValue.length - 1);
+  } else if (e.key === "Backspace" && inputText.value === "" && modelValue.value.length) {
+    removeTag(modelValue.value.length - 1);
   }
 }
 
@@ -55,9 +51,9 @@ function handleBlur() {
 }
 
 function removeTag(index: number) {
-  const next = [...(props.modelValue || [])];
+  const next = [...modelValue.value];
   next.splice(index, 1);
-  emit("update:modelValue", next);
+  modelValue.value = next;
 }
 </script>
 

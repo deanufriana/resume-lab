@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onKeyStroke } from "@vueuse/core";
+import { useEscapeKey } from "../composables/useEscapeKey";
 import { X, FileText, ExternalLink, Github, Linkedin, Mail } from "lucide-vue-next";
 import { Button } from "./ui";
 import { Analytics } from "../utils/analytics";
@@ -12,7 +12,7 @@ const emit = defineEmits<{
   (e: "close"): void;
 }>();
 
-onKeyStroke("Escape", () => {
+useEscapeKey(() => {
   if (props.open) emit("close");
 });
 

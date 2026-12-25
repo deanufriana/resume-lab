@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from "vue";
-import { onKeyStroke } from "@vueuse/core";
+import { useEscapeKey } from "../composables/useEscapeKey";
 import { X, Download, Trash2, PenTool, Check } from "lucide-vue-next";
 import { Button, Switch } from "./ui";
 import { useToast } from "../composables/useToast";
@@ -15,7 +15,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: "close"): void;
   (e: "save-signature", payload: { dataUrl: string; showSignature: boolean }): void;
-  (e: "toggle-show", value: boolean): void;
 }>();
 
 const toast = useToast();
@@ -39,19 +38,21 @@ watch(
   },
 );
 
-onKeyStroke("Escape", () => {
+useEscapeKey(() => {
   if (props.open) emit("close");
 });
 
 function initCanvas() {
   if (!canvas.value) return;
   const rect = canvas.value.parentElement?.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
   if (rect && rect.width > 0) {
-    canvas.value.width = rect.width;
-    canvas.value.height = rect.height;
+    canvas.value.width = Math.round(rect.width * dpr);
+    canvas.value.height = Math.round(rect.height * dpr);
   }
   ctx = canvas.value.getContext("2d");
   if (ctx) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineWidth = 2.8;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -64,8 +65,8 @@ function getCoordinates(e: PointerEvent) {
   if (!canvas.value) return { x: 0, y: 0 };
   const rect = canvas.value.getBoundingClientRect();
   return {
-    x: ((e.clientX - rect.left) * canvas.value.width) / rect.width,
-    y: ((e.clientY - rect.top) * canvas.value.height) / rect.height,
+    x: e.clientX - rect.left,
+    y: e.clientY - rect.top,
   };
 }
 
@@ -105,7 +106,10 @@ function stopDrawing(e: PointerEvent) {
 
 function clearCanvas() {
   if (!ctx || !canvas.value) return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.value.width, canvas.value.height);
+  ctx.restore();
   hasDrawn.value = false;
   Analytics.trackSignatureClear();
 }

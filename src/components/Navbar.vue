@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, nextTick, onMounted, onUnmounted } from "vue";
 import {
   FileText,
   PenTool,
@@ -14,7 +14,7 @@ import {
   MoreVertical,
   Trash2,
 } from "lucide-vue-next";
-import { useDark } from "@vueuse/core";
+import { useDarkMode } from "../composables/useDarkMode";
 import { Button } from "./ui/index";
 import { Analytics } from "../utils/analytics";
 
@@ -50,12 +50,7 @@ onUnmounted(() => {
   document.removeEventListener("pointerdown", handleMenuClickOutside);
 });
 
-const isDark = useDark({
-  selector: "html",
-  attribute: "class",
-  valueDark: "dark",
-  valueLight: "",
-});
+const isDark = useDarkMode();
 
 const toggleDark = (event: MouseEvent) => {
   const nextDark = !isDark.value;
@@ -78,8 +73,9 @@ const toggleDark = (event: MouseEvent) => {
     Math.max(y, window.innerHeight - y),
   );
 
-  const transition = document.startViewTransition(() => {
+  const transition = document.startViewTransition(async () => {
     isDark.value = nextDark;
+    await nextTick();
   });
 
   void transition.ready.then(() => {
@@ -108,7 +104,9 @@ const toggleDark = (event: MouseEvent) => {
           <div class="w-7 h-7 rounded-md bg-primary flex items-center justify-center flex-shrink-0">
             <FileText class="w-4 h-4 text-primary-foreground" />
           </div>
-          <span class="text-base font-bold tracking-tight font-outfit truncate">Resume Lab</span>
+          <span class="text-base font-bold tracking-tight font-['Outfit'] truncate"
+            >Resume Lab</span
+          >
         </div>
 
         <span

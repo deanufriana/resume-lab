@@ -41,10 +41,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted, watch } from "vue";
+import { computed, ref, nextTick, onMounted, onUnmounted, watch } from "vue";
 import type { Resume } from "../types/resume";
 import { getTheme, getDefaultTheme } from "../themes";
-import { useResumePreview } from "../composables/useResumePreview";
 import { stripContactInfo } from "../utils/privacy";
 
 interface Props {
@@ -64,10 +63,10 @@ const baseWidth = 800;
 const filteredResumeData = computed(() => stripContactInfo(props.resumeData));
 
 const fitScale = ref(1);
+const contentHeight = ref(0);
 const wrapperRef = ref<HTMLElement | null>(null);
 const previewRef = ref<HTMLElement | null>(null);
-const { contentHeight, calculateContentHeight } = useResumePreview(previewRef);
-let wrapperObserver: ResizeObserver | null = null;
+let resizeObserver: ResizeObserver | null = null;
 
 const effectiveScale = computed(() => {
   if (props.zoom === "fit") {
@@ -81,6 +80,14 @@ const pageCount = computed(() => {
   return Math.max(1, Math.ceil(Math.max(0, contentHeight.value - 80) / A4_PRINTABLE_HEIGHT));
 });
 
+function calculateContentHeight() {
+  void nextTick(() => {
+    if (previewRef.value) {
+      contentHeight.value = previewRef.value.scrollHeight;
+    }
+  });
+}
+
 function updateScale() {
   if (!wrapperRef.value) return;
   const containerWidth = wrapperRef.value.clientWidth;
@@ -91,6 +98,11 @@ function updateScale() {
   }
 }
 
+function handleResize() {
+  updateScale();
+  calculateContentHeight();
+}
+
 const selectedTheme = computed(() => {
   const themeId = props.resumeData.meta?.theme || props.themeId || "modern";
   return getTheme(themeId) || getDefaultTheme();
@@ -99,17 +111,21 @@ const selectedTheme = computed(() => {
 const themeComponent = computed(() => selectedTheme.value.component);
 
 onMounted(() => {
-  updateScale();
-  window.addEventListener("resize", updateScale);
-  if (wrapperRef.value) {
-    wrapperObserver = new ResizeObserver(updateScale);
-    wrapperObserver.observe(wrapperRef.value);
-  }
+  handleResize();
+  window.addEventListener("resize", handleResize);
+  resizeObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.target === wrapperRef.value) updateScale();
+      if (entry.target === previewRef.value) calculateContentHeight();
+    }
+  });
+  if (wrapperRef.value) resizeObserver.observe(wrapperRef.value);
+  if (previewRef.value) resizeObserver.observe(previewRef.value);
 });
 
 onUnmounted(() => {
-  window.removeEventListener("resize", updateScale);
-  wrapperObserver?.disconnect();
+  window.removeEventListener("resize", handleResize);
+  resizeObserver?.disconnect();
 });
 
 watch(

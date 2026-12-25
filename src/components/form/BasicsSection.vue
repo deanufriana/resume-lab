@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch, computed } from "vue";
-import type { Basics, Location, Profile } from "../../types/resume";
+import { ref, watch, computed, toRaw } from "vue";
+import type { Basics, Location } from "../../types/resume";
+import { useStableList } from "../../composables/useStableList";
 import { Input, Label, Textarea, Button, Switch } from "../ui/index";
 import { VueDraggable } from "vue-draggable-plus";
 import { GripVertical, Plus, Trash2 } from "lucide-vue-next";
@@ -21,15 +22,16 @@ const localBasicsHideContact = computed({
 });
 
 function normalizeBasics(b: Basics): Basics & { location: Required<Location> } {
+  const cloned = structuredClone(toRaw(b || {}));
   return {
-    ...JSON.parse(JSON.stringify(b || {})),
+    ...cloned,
     location: {
       address: "",
       city: "",
       region: "",
       countryCode: "",
       postalCode: "",
-      ...b?.location,
+      ...cloned.location,
     },
   };
 }
@@ -40,7 +42,7 @@ watch(
   () => props.basics,
   (newValue) => {
     const normalized = normalizeBasics(newValue);
-    if (JSON.stringify(normalized) !== JSON.stringify(localBasics.value)) {
+    if (JSON.stringify(normalized) !== JSON.stringify(toRaw(localBasics.value))) {
       localBasics.value = normalized;
     }
   },
@@ -50,31 +52,19 @@ watch(
 watch(
   localBasics,
   (newValue) => {
-    if (JSON.stringify(newValue) !== JSON.stringify(props.basics)) {
-      emit("update:basics", JSON.parse(JSON.stringify(newValue)));
+    if (JSON.stringify(toRaw(newValue)) !== JSON.stringify(toRaw(props.basics))) {
+      emit("update:basics", structuredClone(toRaw(newValue)));
     }
   },
   { deep: true },
 );
 
-const profilesList = computed<Profile[]>({
-  get: () => localBasics.value.profiles || [],
-  set: (val) => {
+const { localItems: profilesList, getItemKey: getProfileKey } = useStableList(
+  () => localBasics.value.profiles || [],
+  (val) => {
     localBasics.value.profiles = val;
   },
-});
-
-const profileKeys = new WeakMap<Profile, number>();
-let nextProfileKey = 0;
-
-function getProfileKey(profile: Profile): number {
-  let key = profileKeys.get(profile);
-  if (key === undefined) {
-    key = ++nextProfileKey;
-    profileKeys.set(profile, key);
-  }
-  return key;
-}
+);
 
 function addProfile() {
   if (!localBasics.value.profiles) localBasics.value.profiles = [];

@@ -9,6 +9,7 @@ export interface Theme {
   id: string;
   name: string;
   description: string;
+  defaultFont: "sans" | "serif" | "mono";
   component: Component;
 }
 
@@ -17,18 +18,21 @@ export const themes: Theme[] = [
     id: "modern",
     name: "Modern",
     description: "Two-column layout with crisp hierarchy and accent colors",
+    defaultFont: "sans",
     component: ModernPreview,
   },
   {
     id: "simple",
     name: "Simple",
     description: "Clean and straightforward ATS-friendly single-column format",
+    defaultFont: "serif",
     component: SimplePreview,
   },
   {
     id: "professional",
     name: "Professional",
     description: "Bold, high-contrast executive layout with structured sections",
+    defaultFont: "sans",
     component: ProfessionalPreview,
   },
   {
@@ -36,12 +40,14 @@ export const themes: Theme[] = [
     name: "Technical",
     description:
       "Developer-focused layout with skills matrix, timeline rail, and monospace accents",
+    defaultFont: "sans",
     component: TechnicalPreview,
   },
   {
     id: "harvard",
     name: "Harvard",
     description: "Ultra-compact single-column ATS classic optimized for 1-page resumes",
+    defaultFont: "serif",
     component: HarvardPreview,
   },
 ];
